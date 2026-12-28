@@ -49,7 +49,7 @@ async function api(path,body,token=session,signal){
 const headers={apikey:key}
 if(token)headers.Authorization='Bearer '+token
 if(body)headers['Content-Type']=body instanceof File?body.type:'application/json'
-const r=await fetch(endpoint+path,{method:body?'POST':'GET',headers,body:body instanceof File?body:JSON.stringify(body),signal})
+const r=await fetch(endpoint+path,{method:body?'POST':'GET',headers,body:body==null?undefined:body instanceof File?body:JSON.stringify(body),signal})
 if(!r.ok)throw Error(String(r.status))
 const raw=await r.text()
 return raw?JSON.parse(raw):null
@@ -83,7 +83,7 @@ names.push(name)
 await api('/rest/v1/slides',{...obj,pics:names})
 return true
 }
-function login(){root.innerHTML='<form id=editor><h2>Редактор</h2><input id=emailField type=email required placeholder="Электронная почта"><input id=pw type=password required placeholder="Пароль"><button class=go>Войти</button><button type=button onclick="home()">Назад</button></form>';editor.onsubmit=async e=>{e.preventDefault();if(await post('login',{email:emailField.value.trim(),password:pw.value}))edit();else alert('Вход не выполнен. Проверьте почту, права доступа и пароль или повторите через минуту.')}}
+function login(){root.innerHTML='<form id=editor><h2>Редактор</h2><input id=emailField type=text autocomplete=username required placeholder="Логин"><input id=pw autocomplete=current-password type=password required placeholder="Пароль"><button class=go>Войти</button><button type=button onclick="home()">Назад</button></form>';editor.onsubmit=async e=>{e.preventDefault();if(emailField.value.trim().toLowerCase()==='sakinat'&&await post('login',{email:'sakinat-677a7678a0a58917@hystosest.invalid',password:pw.value}))edit();else alert('Вход не выполнен. Проверьте логин, права доступа и пароль или повторите через минуту.')}}
 function edit(){root.innerHTML=`<form id=editor><h2>Новый препарат</h2><input id=topic required list=topics placeholder="Тема · выберите или создайте"><datalist id=topics>${list('topic')}</datalist><input id=stain list=stains placeholder="Окраска · можно оставить пустой"><datalist id=stains><option>Орсеин</option><option>Г-Э</option>${list('stain')}</datalist><input required id=titleInput placeholder="Название"><button type=button onclick="generate()">Создать варианты ответа</button><textarea id=aliases rows=5 placeholder="Допустимые ответы, по одному в строке"></textarea><label>Снимки будут общедоступны · до 30 файлов без подписей · до 16 МБ суммарно</label><input id=pics required type=file multiple accept="image/jpeg,image/png,image/webp"><button id=save class=go>Сохранить</button><button type=button onclick="post('logout',{});home()">Выйти</button></form>`
 editor.onsubmit=async e=>{e.preventDefault();save.disabled=true
 try{let files=[...pics.files];if(files.reduce((a,b)=>a+b.size,0)>16000000)throw Error()
