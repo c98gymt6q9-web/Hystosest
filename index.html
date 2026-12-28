@@ -2,7 +2,8 @@
 <style>
 *{box-sizing:border-box}body{background:#09090b;color:#faf7fc;margin:auto;width:min(92%,1400px);font:17px Arial,sans-serif;color-scheme:dark}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:24px 0;border-bottom:1px solid #333;font-weight:bold;letter-spacing:-.6px}header b{color:#ff90c3;font-size:26px;vertical-align:middle;margin-right:8px}button,input,textarea,select{font:inherit;color:inherit;background:#1c1b20;border:1px solid #353439;padding:15px;border-radius:14px;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#ff98c9}header button,nav button{background:none;border:none;color:#b9b6bd;font-size:14px;padding:8px}main{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;padding:4vw 0}article{min-width:0}h1{font-size:clamp(54px,7vw,114px);letter-spacing:-.085em;line-height:.91;margin:24px 0 42px;font-weight:600}em{font-family:Georgia;font-weight:400;color:#ffa2d0;letter-spacing:-.07em}small,label{display:block;color:#bbb5c4;font-size:14px;margin:20px 0 9px}small{color:#be9aff;letter-spacing:1.6px;text-transform:uppercase;font-size:12px}nav>*{flex:1;min-width:0}select,input,textarea,form button,.wide{width:100%}.go{background:#ffa1cd;color:#170914;border:none;font-weight:bold;margin:24px 0 10px;width:100%;font-size:20px;padding:20px;border-radius:40px}.go:hover{background:#c2a0ff}figure{position:relative;margin:0;text-align:center}figure img{display:block;width:100%;aspect-ratio:1;object-fit:contain;cursor:zoom-in;border-radius:22px}figure button{position:absolute;bottom:12px;right:12px;border-radius:40px;background:#111c}figcaption{text-align:left;color:#afaab6;font-size:14px;padding-top:14px}h2{font-size:clamp(30px,3.5vw,56px);letter-spacing:-.055em;margin:20px 0}.choice{display:flex;text-align:left;width:100%;gap:16px;margin:8px 0;align-items:center}.choice b{color:#c7a6ff}.right{border-color:#91efbe}.wrong{border-color:#ff79aa}form{max-width:550px;margin:48px auto}form>*{margin-bottom:10px}dialog{background:#09090b;border:none;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0}dialog img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}dialog button{position:fixed;right:18px;top:18px}p{line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:740px){main{display:flex;flex-direction:column;gap:20px}article{width:100%}figure{width:min(100%,44vh)}header{padding:12px 0}h1{margin:10px 0 22px}body{font-size:16px}select{padding:12px 6px}label{margin-top:14px}main.home figure{order:2;width:100%}.choice{padding:12px}}
-button:disabled{opacity:.55;cursor:default}header{flex-wrap:wrap}#links button{font-size:15px;color:#ffabd6}#links{display:flex;flex-wrap:wrap}#links button:hover{background:#3a2332}</style>
+button:disabled{opacity:.55;cursor:default}header{flex-wrap:wrap}#links button{font-size:15px;color:#ffabd6}#links{display:flex;flex-wrap:wrap}#links button:hover{background:#3a2332} .log{max-width:1080px;margin:36px auto 80px}.filters,.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.filters{grid-template-columns:1.3fr 1fr 1fr 1fr auto}.filters label{margin:0}.filters input,.filters select{margin-top:8px;min-width:0;height:48px;padding:10px;font-size:15px}.filters button{height:48px;padding:10px 16px;background:#ffa1cd;color:#171218}.totals{margin:26px 0;color:#c5bccb}.totals strong{display:block;color:#ffa1cd;font-size:clamp(28px,4vw,48px);letter-spacing:-.05em}.log summary{cursor:pointer;padding:15px 0}.entry,.person{display:grid;gap:14px;padding:18px 0;grid-template-columns:1fr 3fr;border-top:1px solid #39333e;line-height:1.45;overflow-wrap:anywhere}.person{grid-template-columns:1fr 1fr 1.6fr;text-align:left;width:100%;padding:12px;background:#19161c}.entry div div,.person span{color:#c3b9c9;font-size:14px}.entry p{margin:4px 0;white-space:pre-wrap}.yes{color:#91efbe}.no{color:#ff91bd}.log nav{text-align:center}.log nav button{background:#242029}.log nav span{flex:0 0 80px}@media(max-width:850px){.filters,.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.filters button{grid-column:span 2}.entry,.person{grid-template-columns:1fr;gap:6px}.entry>div:first-child{display:flex;gap:12px;flex-wrap:wrap;align-items:center}}
+</style>
 <header><span><b>✳</b>Сакинат Гасанова</span><div id=links></div></header><div id=root></div><dialog id=zoom><img id=big onclick="this.style.width=this.style.width?'':'220%';this.style.height=this.style.width?'auto':''"><button onclick="zoom.close()">Закрыть ×</button></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),unique=a=>[...new Set(a)],pick=a=>a[Math.floor(Math.random()*a.length)]
@@ -26,19 +27,41 @@ queue=data.filter(o=>(!a||o.topic==a)&&(!b||(o.stain||'-')==b))
 typed=!!d;start.disabled=!queue.length
 count.textContent=queue.length?'Вопросов — '+Math.min(+c||Infinity,queue.length)+' из '+queue.length+(+c>queue.length?' · без повторов':''):'Нет препаратов с такими фильтрами'}
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function begin(){shuffle(queue);queue=queue.slice(0,+settings[2]||queue.length);index=score=0;miss=[];question()}
+let training,eventKey
+function begin(){training=crypto.randomUUID();shuffle(queue);queue=queue.slice(0,+settings[2]||queue.length);index=score=0;miss=[];question()}
 async function question(){if(!await guard())return;
-locked=false;scrollTo(0,0)
+eventKey=crypto.randomUUID();locked=false;scrollTo(0,0)
 let o=queue[index]
 if(!o){root.innerHTML='<form><small>Результат</small><h1>'+score+' / '+queue.length+'</h1>'+(miss.length?'Повторите'+miss.map(x=>'<p>'+esc(x.name)+'</p>').join(''):'Все ответы верны!')+'<button type=button class=go onclick="home()">Новая тренировка →</button></form>';return}
 options=shuffle([o.name,...shuffle(unique(data.map(x=>x.name).filter(x=>x!=o.name))).slice(0,3)])
-root.innerHTML=`<main>${photo(pick(o.pics))}<article><nav><small>${index+1} / ${queue.length}</small><button onclick="home()">Завершить ×</button></nav><h2>Что на снимке?</h2>${typed?'<form style="margin:0" onsubmit="event.preventDefault();check(ans.value)"><input id=ans placeholder="Название препарата" required autocomplete=off><button class=go>Проверить</button></form>':options.map((x,i)=>'<button class=choice onclick="check(options['+i+'])"><b>'+'ABCD'[i]+'</b>'+esc(x)+'</button>').join('')}<div id=result aria-live=polite></div></article></main>`}
+root.innerHTML=`<main>${photo(pick(o.pics))}<article><nav><small>${index+1} / ${queue.length}</small><button onclick="home()">Завершить ×</button></nav><h2>Что на снимке?</h2>${typed?'<form style="margin:0" onsubmit="event.preventDefault();check(ans.value)"><input id=ans maxlength=3000 placeholder="Название препарата" required autocomplete=off><button class=go>Проверить</button></form>':options.map((x,i)=>'<button class=choice onclick="check(options['+i+'])"><b>'+'ABCD'[i]+'</b>'+esc(x)+'</button>').join('')}<div id=result aria-live=polite></div></article></main>`}
 function norm(x){return x.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]/g,'').replace(/^(12(ти)?|двенадацти)перстн/,'двенадцатиперстн')}
 async function check(x){
 if(locked)return
-locked=true;if(!await guard())return
-let o=queue[index++],ok=typed?[o.name,...o.alias.split('\n')].some(y=>norm(y)&&norm(y)==norm(x)):x==o.name
-if(role==='student'){const t=session;writing=writing.then(()=>api('/rest/v1/attempts',{slide:o.id,correct:!!ok},t)).catch(()=>{if(session===t)alert('Ответ не сохранён. Проверьте соединение.')})}
+locked=true
+const panel=$('result'),o=queue[index],t=session
+let ok
+if(role==='student'){
+ const payload={s:o.id,a:x,b:training,n:index+1,m:typed?'text':'choice',e:eventKey}
+ document.querySelectorAll('.choice,#ans,#ans+button').forEach(el=>el.disabled=true)
+ const submit=async()=>{
+ if(!panel.isConnected||session!==t)return
+ panel.textContent='Сохраняем ответ…'
+ try{
+ const saved=await rpc('record_answer',payload)
+ if(typeof saved!=='boolean')throw Error()
+ if(panel.isConnected&&session===t)finishAnswer(o,x,saved)
+ }catch{
+ if(!panel.isConnected||session!==t)return
+ panel.innerHTML='<p>Не удалось подтвердить запись ответа.</p><button id=retryAnswer>Повторить отправку</button>'
+ $('retryAnswer').onclick=()=>{writing=submit()}
+ }}
+ writing=submit();return
+}
+ok=typed?[o.name,...o.alias.split('\n')].some(y=>norm(y)&&norm(y)==norm(x)):x==o.name
+finishAnswer(o,x,ok)}
+function finishAnswer(o,x,ok){
+index++
 if(ok)score++;else miss.push(o)
 document.querySelectorAll('.choice').forEach((b,i)=>{b.disabled=true;if(options[i]==o.name)b.classList.add('right');else if(options[i]==x)b.classList.add('wrong')})
 if(typed){ans.disabled=true;ans.nextElementSibling.hidden=true}
@@ -68,7 +91,7 @@ const auth=await api('/auth/v1/token?grant_type=password',{email,password:$('pas
 session=auth.access_token
 role=await rpc('access_level')
 if(!['admin','student'].includes(role))return leave('Доступ закрыт. Обратитесь к преподавателю.')
-$('links').innerHTML='<button onclick="home()">Тренировка</button>'+(role==='admin'?'<button onclick="edit()">Препараты</button><button onclick="roster()">Студенты</button>':'<button onclick="profile()">Мой кабинет</button>')+'<button onclick="leave()">Выйти</button>'
+$('links').innerHTML='<button onclick="home()">Тренировка</button>'+(role==='admin'?'<button onclick="edit()">Препараты</button><button onclick="roster()">Студенты</button><button onclick="journal()">Журнал</button>':'<button onclick="profile()">Мой кабинет</button>')+'<button onclick="leave()">Выйти</button>'
 timer=setInterval(guard,15000)
 await home()
 }catch{if($('err'))$('err').textContent='Проверьте логин, пароль и подключение к сети.';button.disabled=false}
@@ -94,13 +117,53 @@ fetch(endpoint+'/storage/v1/object/authenticated/microphotos/'+encodeURIComponen
 pictures.observe(root,{childList:true,subtree:true})
 async function roster(){
 if(role!=='admin')return
-const users=await api('/rest/v1/learners?select=login,enabled&order=login')
+const users=await api('/rest/v1/learners?select=login,enabled&is_test=eq.false&order=login')
 if(role!=='admin')return
 root.innerHTML=`<form id=addStudent><small>Доступ к тренировкам</small><h2>Студенты · ${users.length}</h2><label>Логин · 3–30 латинских букв, цифры или _</label><input required pattern="[a-z0-9_]{3,30}" id=newLogin autocomplete=off><label>Пароль · от 10 символов. Сохраните до создания.</label><input id=newPass minlength=10 maxlength=48 required autocomplete=off><button type=button onclick="randomPass()">Сгенерировать пароль</button><button class=go>Создать аккаунт</button><p id=feedback></p>${users.map(u=>'<nav style="border-top:1px solid #444;padding:12px 0"><span style="overflow-wrap:anywhere">'+esc(u.login)+(u.enabled?'':' · закрыт')+'</span><button type=button data-login="'+esc(u.login)+'" data-on="'+!u.enabled+'">'+(u.enabled?'Закрыть доступ':'Вернуть доступ')+'</button></nav>').join('')}</form>`
 $('addStudent').onsubmit=async e=>{e.preventDefault();const handle=$('newLogin').value;try{await rpc('manage_student',{handle,passcode:$('newPass').value});await roster();$('feedback').textContent='Аккаунт '+handle+' создан.'}catch{$('feedback').textContent='Проверьте логин и пароль. Возможно, логин уже занят.'}}
 root.querySelectorAll('[data-login]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('manage_student',{handle:b.dataset.login,active:b.dataset.on==='true'});await roster()}catch{b.disabled=false;alert('Не удалось изменить доступ')}})
 }
 function randomPass(){$('newPass').value=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>'abcdefghijkmnpqrstuvwxyz23456789'[v%32]).join('')}
+const dateFmt=v=>new Date(v).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'medium'})
+const ratio=(a,b)=>b?Math.round(a/b*100)+'%':'—'
+let journalVersion=0
+async function journal(selected=''){
+ if(role!=='admin')return
+ root.innerHTML=`<section class="log"><small>Кабинет преподавателя</small><h2>Журнал попыток</h2>
+ <div class="filters"><label>Студент<select id=who><option value="">Все студенты</option></select></label><label>С даты<input type=date id=fromDay></label><label>По дату<input type=date id=toDay></label><label>Результат<select id=resType><option value="">Все ответы</option><option value=0>Ошибки</option><option value=1>Верные</option></select></label><button id=refreshLog>Обновить</button></div>
+ <div id=logBody aria-live=polite>Загрузка…</div></section>`
+ const box=$('logBody'),who=$('who'),from=$('fromDay'),to=$('toDay'),res=$('resType')
+ let users
+ try{users=await api('/rest/v1/learners?select=uid,login&is_test=eq.false&order=login')}catch{box.innerHTML='Не удалось загрузить список. <button onclick="journal()">Повторить</button>';return}
+ if(!box.isConnected)return
+ for(const u of users)who.add(new Option(u.login,u.uid))
+ who.value=selected
+ async function show(page=0){
+  const version=++journalVersion
+  const since=from.value?new Date(from.value+'T00:00:00'):null,until=to.value?new Date(to.value+'T00:00:00'):null
+  if(until)until.setDate(until.getDate()+1)
+  if(since&&until&&since>=until){box.textContent='Проверьте порядок дат.';return}
+  box.textContent='Загружаем журнал…'
+  try{
+   const report=await rpc('class_log',{who:who.value||null,since_at:since,until_at:until,outcome:res.value===''?null:res.value==='1',page_no:page})
+   if(version!==journalVersion||!box.isConnected)return
+   const stats=report.stats||[],rows=report.entries||[],sum=k=>stats.reduce((v,r)=>v+Number(r[k]),0)
+   const total=sum('total'),good=sum('good'),pages=Math.ceil(total/40)
+   const people=users.filter(u=>!who.value||who.value===u.uid).map(u=>stats.find(r=>r.uid===u.uid)||{...u,total:0,good:0}).sort((a,b)=>String(b.recent||'').localeCompare(String(a.recent||'')))
+   box.innerHTML=`<div class=totals>${[['Ответов',total],['Верно',good],['Ошибок',total-good],['Точность',ratio(good,total)]].map(([label,v])=>'<div>'+label+'<strong>'+v+'</strong></div>').join('')}</div>
+   <details ${who.value||people.length<=5?'open':''}><summary>По студентам · ${people.length}</summary>${people.map(u=>'<button class=person data-who="'+u.uid+'"><b>'+esc(u.login)+'</b><span>'+u.good+' из '+u.total+' верно · '+ratio(u.good,u.total)+'</span><span>'+(u.recent?'Последний ответ '+dateFmt(u.recent):'Нет ответов')+'</span></button>').join('')}</details>
+   <small>Ответы · местное время · с учётом фильтров</small>
+   ${rows.length?rows.map(r=>`<article class=entry><div><b>${esc(r.login)}</b><div>${dateFmt(r.created_at)}</div><span class="${r.correct?'yes':'no'}">${r.correct?'Верно':'Ошибка'}</span></div><div><div>${esc(r.topic)} · ${r.format==='choice'?'Выбор варианта':r.format==='text'?'Ввод названия':'Формат неизвестен'}${r.training?' · Тренировка '+r.training.slice(0,8)+' · № '+r.position_no:''}</div><b>${esc(r.name)}</b><p>Ответ студента — ${r.answer===null?'не записывался в прежней версии':esc(r.answer)||'—'}</p></div></article>`).join(''):'<p>По выбранным условиям попыток нет.</p>'}
+   ${pages>1?'<nav><button id=prevLog '+(page?'':'disabled')+'>← Назад</button><span>'+(page+1)+' / '+pages+'</span><button id=nextLog '+(page+1>=pages?'disabled':'')+'>Дальше →</button></nav>':''}`
+   for(const b of box.querySelectorAll('[data-who]'))b.onclick=()=>{who.value=b.dataset.who;show()}
+   if(pages>1){$('prevLog').onclick=()=>{show(page-1);scrollTo(0,0)};$('nextLog').onclick=()=>{show(page+1);scrollTo(0,0)}}
+  }catch{if(version===journalVersion)box.textContent='Не удалось загрузить журнал. Нажмите «Обновить».'}
+ }
+ for(const input of [who,from,to,res])input.onchange=()=>show()
+ $('refreshLog').onclick=()=>show()
+ await show()
+}
+
 async function profile(){
 if(role!=='student')return
 await writing
