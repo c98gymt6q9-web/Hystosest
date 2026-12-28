@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{background:#09090b;color:#faf7fc;margin:auto;width:min(92%,1400px);font:17px Arial,sans-serif;color-scheme:dark}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:24px 0;border-bottom:1px solid #333;font-weight:bold;letter-spacing:-.6px}header b{color:#ff90c3;font-size:26px;vertical-align:middle;margin-right:8px}button,input,textarea,select{font:inherit;color:inherit;background:#1c1b20;border:1px solid #353439;padding:15px;border-radius:14px;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#ff98c9}header button,nav button{background:none;border:none;color:#b9b6bd;font-size:14px;padding:8px}main{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;padding:4vw 0}article{min-width:0}h1{font-size:clamp(54px,7vw,114px);letter-spacing:-.085em;line-height:.91;margin:24px 0 42px;font-weight:600}em{font-family:Georgia;font-weight:400;color:#ffa2d0;letter-spacing:-.07em}small,label{display:block;color:#bbb5c4;font-size:14px;margin:20px 0 9px}small{color:#be9aff;letter-spacing:1.6px;text-transform:uppercase;font-size:12px}nav>*{flex:1;min-width:0}select,input,textarea,form button,.wide{width:100%}.go{background:#ffa1cd;color:#170914;border:none;font-weight:bold;margin:24px 0 10px;width:100%;font-size:20px;padding:20px;border-radius:40px}.go:hover{background:#c2a0ff}figure{position:relative;margin:0;text-align:center}figure img{display:block;width:100%;aspect-ratio:1;object-fit:contain;cursor:zoom-in;border-radius:22px}figure button{position:absolute;bottom:12px;right:12px;border-radius:40px;background:#111c}figcaption{text-align:left;color:#afaab6;font-size:14px;padding-top:14px}h2{font-size:clamp(30px,3.5vw,56px);letter-spacing:-.055em;margin:20px 0}.choice{display:flex;text-align:left;width:100%;gap:16px;margin:8px 0;align-items:center}.choice b{color:#c7a6ff}.right{border-color:#91efbe}.wrong{border-color:#ff79aa}form{max-width:550px;margin:48px auto}form>*{margin-bottom:10px}dialog{background:#09090b;border:none;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0}dialog img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}dialog button{position:fixed;right:18px;top:18px}p{line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:740px){main{display:flex;flex-direction:column;gap:20px}article{width:100%}figure{width:min(100%,44vh)}header{padding:12px 0}h1{margin:10px 0 22px}body{font-size:16px}select{padding:12px 6px}label{margin-top:14px}main.home figure{order:2;width:100%}.choice{padding:12px}}
-header{flex-wrap:wrap}#links button{font-size:15px;color:#ffabd6}#links{display:flex;flex-wrap:wrap}#links button:hover{background:#3a2332}</style>
+button:disabled{opacity:.55;cursor:default}header{flex-wrap:wrap}#links button{font-size:15px;color:#ffabd6}#links{display:flex;flex-wrap:wrap}#links button:hover{background:#3a2332}</style>
 <header><span><b>✳</b>Сакинат Гасанова</span><div id=links></div></header><div id=root></div><dialog id=zoom><img id=big onclick="this.style.width=this.style.width?'':'220%';this.style.height=this.style.width?'auto':''"><button onclick="zoom.close()">Закрыть ×</button></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),unique=a=>[...new Set(a)],pick=a=>a[Math.floor(Math.random()*a.length)]
@@ -124,12 +124,173 @@ names.push(name)
 await api('/rest/v1/slides',{...obj,pics:names})
 return true
 }
-function edit(){if(role!=="admin")return;root.innerHTML=`<form id=editor><h2>Новый препарат</h2><input id=topic required list=topics placeholder="Тема · выберите или создайте"><datalist id=topics>${list('topic')}</datalist><input id=stain list=stains placeholder="Окраска · можно оставить пустой"><datalist id=stains><option>Орсеин</option><option>Г-Э</option>${list('stain')}</datalist><input required id=titleInput placeholder="Название"><button type=button onclick="generate()">Создать варианты ответа</button><textarea id=aliases rows=5 placeholder="Допустимые ответы, по одному в строке"></textarea><label>Снимки для студентов · до 30 файлов без подписей · до 16 МБ суммарно</label><input id=pics required type=file multiple accept="image/jpeg,image/png,image/webp"><button id=save class=go>Сохранить</button><button type=button onclick="home()">К тренировкам</button></form>`
-editor.onsubmit=async e=>{e.preventDefault();save.disabled=true
-try{let files=[...pics.files];if(files.reduce((a,b)=>a+b.size,0)>16000000)throw Error()
-let images=files
+// Lossless baseline JPEG entropy recoding. Keep all coefficients, markers and profiles.
+function compactJPEG(a){
+ const check=v=>{if(!v)throw Error('Unsupported JPEG')},u=i=>a[i]*256+a[i+1]
+ check(u(0)===65496)
+ const parts=[a.subarray(0,2)],tables={},sampling={},blocks=[]
+ let p=2,w,h,mx=0,my=0
+ while(p<a.length){
+  const k=a[p+1],end=p+2+u(p+2)
+  check(a[p]===255&&end>=p+4&&end<=a.length)
+  let i=p+4
+  if(k===192){
+   check(a[i]===8);h=u(i+1);w=u(i+3)
+   check(w*h>0&&w*h<=32000000)
+   for(let j=0;j<a[i+5];j++){
+    const t=i+6+3*j,x=a[t+1]>>4,y=a[t+1]&15
+    check(x&&y&&x<=4&&y<=4);mx=Math.max(mx,x);my=Math.max(my,y);sampling[a[t]]=x*y
+   }
+  }else if(k===196){
+   while(i<end){
+    const id=a[i++],counts=a.subarray(i,i+16);i+=16
+    const map=new Map();let code=0
+    for(let n=1;n<=16;n++){
+     for(let j=0;j<counts[n-1];j++){check(i<end&&code<2**n);map.set((1<<n)+code++,a[i++])}
+     code*=2
+    }
+    tables[id]={id,map,f:new Uint32Array(256),enc:[]}
+   }
+   p=end;continue
+  }else if(k===218){
+   check(mx&&a[i]===Object.keys(sampling).length&&a[end-3]===0&&a[end-2]===63&&a[end-1]===0)
+   for(let j=0;j<a[i];j++){
+    const t=i+1+j*2,v=a[t+1],count=sampling[a[t]]
+    check(count)
+    for(let b=0;b<count;b++)blocks.push([tables[v>>4],tables[16+(v&15)]])
+   }
+   break
+  }else check(k===219||k===254||(k>=224&&k<=239))
+  parts.push(a.subarray(p,end));p=end
+ }
+ check(blocks.length&&blocks.length<=10)
+ const start=p+2+u(p+2),mcus=Math.ceil(w/(8*mx))*Math.ceil(h/(8*my))
+ const out=new Uint8Array(a.length)
+ let size=0,left=0,buf=0
+ function write(value,n){
+  buf=(buf<<n)|value;left+=n
+  while(left>=8){left-=8;const c=(buf>>>left)&255;out[size++]=c;if(c===255)out[size++]=0}
+ }
+ function scan(emit){
+  let pos=start,byte,bits=0
+  function read(){
+   if(!bits){check(pos<a.length);byte=a[pos++];if(byte===255)check(a[pos++]===0);bits=8}
+   return byte>>--bits&1
+  }
+  function symbol(t,ac){
+   let c=1,s
+   do{check(c<65536);c=c*2+read();s=t.map.get(c)}while(s===undefined)
+   const n=ac?s&15:s;check(n<=11)
+   if(emit){const code=t.enc[s];write(code[0],code[1])}else t.f[s]++
+   let v=0;for(let i=0;i<n;i++)v=v*2+read()
+   if(emit&&n)write(v,n)
+   return s
+  }
+  for(let m=0;m<mcus;m++)for(const [dc,ac] of blocks){
+   symbol(dc,false)
+   for(let b=1;b<64;){const s=symbol(ac,true);if(!s)break;b+=1+(s>>4);check(b<=64)}
+  }
+  check(u(pos)===65497&&pos+2===a.length)
+ }
+ scan(false)
+ for(const t of Object.values(tables)){
+  const nodes=[{s:256,f:1}],lengths=[]
+  t.f.forEach((f,s)=>{if(f)nodes.push({f,s})})
+  check(nodes.length>1)
+  while(nodes.length>1){
+   nodes.sort((a,b)=>a.f-b.f)
+   const x=nodes.shift(),y=nodes.shift();nodes.push({f:x.f+y.f,x,y})
+  }
+  function visit(o,d){if(o.x){visit(o.x,d+1);visit(o.y,d+1)}else lengths.push(d)}
+  visit(nodes[0],0);const freq=Array(Math.max(...lengths)+1).fill(0)
+  lengths.forEach(d=>freq[d]++)
+  for(let i=freq.length-1;i>16;i--)while(freq[i]>0){
+   let j=i-2;while(j>0&&!freq[j])j--
+   check(j>0&&freq[i]>=2);freq[i]-=2;freq[i-1]++;freq[j]--;freq[j+1]+=2
+  }
+  lengths.length=0;freq.forEach((v,d)=>{for(let k=0;k<v;k++)lengths.push(d)});lengths.pop()
+  const symbols=Array.from(t.f.keys()).filter(s=>t.f[s]).sort((x,y)=>t.f[y]-t.f[x])
+  const counts=Array(16).fill(0)
+  let code=0,last=0
+  symbols.forEach((s,j)=>{const n=lengths[j];check(n<=16);code<<=n-last;last=n;check(code<(1<<n)-1);t.enc[s]=[code++,n];counts[n-1]++})
+  const len=19+symbols.length
+  parts.push(Uint8Array.of(255,196,len>>8,len&255,t.id,...counts,...symbols))
+ }
+ scan(true);if(left)write((1<<(8-left))-1,8-left)
+ check(size<out.length)
+ return new Blob([...parts,a.subarray(p,start),out.subarray(0,size),a.subarray(-2)],{type:'image/jpeg'})
+}
+async function compactPNG(a){
+ const v=new DataView(a.buffer),parts=[a.slice(0,8)],ids=[]
+ if(v.getUint32(0)!==0x89504e47||v.getUint32(16)*v.getUint32(20)>16000000)return
+ for(let i=8;i<a.length;){
+  const n=v.getUint32(i),k=v.getUint32(i+4),end=i+n+12
+  if(end>a.length||k===0x6163544c)return
+  if(k===0x49444154){if(!ids.length)parts.push(null);ids.push(a.subarray(i+8,end-4))}
+  else parts.push(a.subarray(i,end))
+  i=end
+ }
+ let total=0
+ const stream=new Blob(ids).stream().pipeThrough(new DecompressionStream('deflate')).pipeThrough(new TransformStream({transform(chunk,c){total+=chunk.length;if(total>96000000)throw Error();c.enqueue(chunk)}})).pipeThrough(new CompressionStream('deflate'))
+ const body=new Uint8Array(await new Response(stream).arrayBuffer()),chunk=new Uint8Array(body.length+12),dv=new DataView(chunk.buffer)
+ dv.setUint32(0,body.length);dv.setUint32(4,0x49444154);chunk.set(body,8)
+ let crc=-1
+ for(let i=4;i<chunk.length-4;i++){crc^=chunk[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ dv.setUint32(chunk.length-4,~crc);parts[parts.indexOf(null)]=chunk
+ return new Blob(parts,{type:'image/png'})
+}
+async function identicalPixels(a,b){
+ const originals=[]
+ try{
+ for(const f of [a,b])originals.push(await createImageBitmap(f))
+ const [x,y]=originals
+ if(x.width!==y.width||x.height!==y.height)return false
+ const canvas=document.createElement('canvas');canvas.width=x.width;canvas.height=64
+ const c=canvas.getContext('2d',{willReadFrequently:true});c.globalCompositeOperation='copy'
+ function pixels(img,i){c.drawImage(img,0,-i);return new Uint32Array(c.getImageData(0,0,x.width,64).data.buffer)}
+ for(let i=0;i<x.height;i+=64){const l=pixels(x,i),r=pixels(y,i);for(let j=0;j<l.length;j++)if(l[j]!==r[j])return false}
+ return true
+ }finally{originals.forEach(x=>x.close())}
+}
+async function compactPhoto(file){
+ try{
+ if(file.size>32000000||file.type==='image/webp')return file
+ const a=new Uint8Array(await file.arrayBuffer())
+ const result=file.type==='image/jpeg'?compactJPEG(a):await compactPNG(a)
+ if(result&&result.size<file.size&&await identicalPixels(file,result))return new File([result],file.name,{type:file.type})
+ }catch{}
+ return file
+}
+
+function edit(){if(role!=="admin")return;root.innerHTML=`<form id=editor><h2>Новый препарат</h2><input id=topic required list=topics placeholder="Тема · выберите или создайте"><datalist id=topics>${list('topic')}</datalist><input id=stain list=stains placeholder="Окраска · можно оставить пустой"><datalist id=stains><option>Орсеин</option><option>Г-Э</option>${list('stain')}</datalist><input required id=titleInput placeholder="Название"><button type=button onclick="generate()">Создать варианты ответа</button><textarea id=aliases rows=5 placeholder="Допустимые ответы, по одному в строке"></textarea><label>Снимки для студентов · до 30 файлов без подписей · до 16 МБ после оптимизации</label><input id=pics required type=file multiple accept="image/jpeg,image/png,image/webp"><p id=packing aria-live=polite style="font-size:15px;color:#ffb4d7">JPEG и PNG оптимизируются без потери качества. WebP сохраняется как есть.</p><button id=save class=go>Сохранить</button><button type=button onclick="home()">К тренировкам</button></form>`
+const form=$('editor'),picker=$('pics'),status=$('packing'),save=$('save')
+let images=[],ready=false
+const size=bytes=>(bytes/1000000).toLocaleString('ru-RU',{maximumFractionDigits:3})+' МБ'
+save.disabled=true
+picker.onchange=async()=>{
+ ready=false;save.disabled=true;images=[]
+ const files=Array.from(picker.files)
+ if(!files.length||files.length>30||files.some(f=>!['image/jpeg','image/webp','image/png'].includes(f.type))){status.textContent='Выберите от 1 до 30 фото JPEG, PNG или WebP.';return}
+ const before=files.reduce((sum,f)=>sum+f.size,0)
+ let after=0
+ picker.disabled=true
+ try{
+ for(const file of files){
+  if(!form.isConnected)return
+  status.textContent='Проверяем снимок '+(images.length+1)+' из '+files.length+'…'
+  await new Promise(resolve=>setTimeout(resolve,20))
+  const result=await compactPhoto(file)
+  images.push(result);after+=result.size
+  if(after>16000000){status.textContent='Снимки занимают больше 16 МБ. Выберите меньше файлов.';return}
+ }
+ status.textContent=before===after?'Оригиналы · '+size(before)+' · без изменений':size(before)+' → '+size(after)+' · экономия '+((before-after)*100/before).toFixed(1).replace('.',',')+'% без потери качества'
+ ready=true;save.disabled=false
+ }finally{picker.disabled=false}
+}
+form.onsubmit=async e=>{e.preventDefault();if(!ready||save.disabled)return;save.disabled=true;picker.disabled=true
+try{
 if(!await post('add',{name:titleInput.value.trim(),topic:topic.value.trim(),stain:stain.value.trim(),alias:aliases.value,pics:images}))throw Error()
-data=await collection();edit();alert('Сохранено')}catch{save.disabled=false;alert('Проверьте поля и размер фото. Если прошёл час, выйдите и войдите снова.')}}}
+data=await collection();if(form.isConnected){edit();alert('Сохранено')}}catch{picker.disabled=false;save.disabled=false;alert('Проверьте поля и размер фото. Если прошёл час, выйдите и войдите снова.')}}}
 function generate(){let v=titleInput.value.trim();aliases.value=unique([v,v.split('(')[0].trim(),v.replace(/[.,()-]/g,' ').replace(/ +/g,' ').trim(),...['12-ти перстная','Двенадацтиперстная','12-перстная'].map(s=>v.replace(/двенадцатиперстная/i,s))]).join('\n')}
 signin()
 </script></html>
