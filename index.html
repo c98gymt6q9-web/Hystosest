@@ -3,6 +3,7 @@
 *{box-sizing:border-box}body{background:#09090b;color:#faf7fc;margin:auto;width:min(92%,1400px);font:17px Arial,sans-serif;color-scheme:dark}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{padding:24px 0;border-bottom:1px solid #333;font-weight:bold;letter-spacing:-.6px}header b{color:#ff90c3;font-size:26px;vertical-align:middle;margin-right:8px}button,input,textarea,select{font:inherit;color:inherit;background:#1c1b20;border:1px solid #353439;padding:15px;border-radius:14px;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#ff98c9}header button,nav button{background:none;border:none;color:#b9b6bd;font-size:14px;padding:8px}main{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;padding:4vw 0}article{min-width:0}h1{font-size:clamp(54px,7vw,114px);letter-spacing:-.085em;line-height:.91;margin:24px 0 42px;font-weight:600}em{font-family:Georgia;font-weight:400;color:#ffa2d0;letter-spacing:-.07em}small,label{display:block;color:#bbb5c4;font-size:14px;margin:20px 0 9px}small{color:#be9aff;letter-spacing:1.6px;text-transform:uppercase;font-size:12px}nav>*{flex:1;min-width:0}select,input,textarea,form button,.wide{width:100%}.go{background:#ffa1cd;color:#170914;border:none;font-weight:bold;margin:24px 0 10px;width:100%;font-size:20px;padding:20px;border-radius:40px}.go:hover{background:#c2a0ff}figure{position:relative;margin:0;text-align:center}figure img{display:block;width:100%;aspect-ratio:1;object-fit:contain;cursor:zoom-in;border-radius:22px}figure button{position:absolute;bottom:12px;right:12px;border-radius:40px;background:#111c}figcaption{text-align:left;color:#afaab6;font-size:14px;padding-top:14px}h2{font-size:clamp(30px,3.5vw,56px);letter-spacing:-.055em;margin:20px 0}.choice{display:flex;text-align:left;width:100%;gap:16px;margin:8px 0;align-items:center}.choice b{color:#c7a6ff}.right{border-color:#91efbe}.wrong{border-color:#ff79aa}form{max-width:550px;margin:48px auto}form>*{margin-bottom:10px}dialog{background:#09090b;border:none;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0}dialog img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}dialog button{position:fixed;right:18px;top:18px}p{line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:740px){main{display:flex;flex-direction:column;gap:20px}article{width:100%}figure{width:min(100%,44vh)}header{padding:12px 0}h1{margin:10px 0 22px}body{font-size:16px}select{padding:12px 6px}label{margin-top:14px}main.home figure{order:2;width:100%}.choice{padding:12px}}
 button:disabled{opacity:.55;cursor:default}header{flex-wrap:wrap}#links button{font-size:15px;color:#ffabd6}#links{display:flex;flex-wrap:wrap}#links button:hover{background:#3a2332} .log{max-width:1080px;margin:36px auto 80px}.filters,.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}.filters{grid-template-columns:1.3fr 1fr 1fr 1fr auto}.filters label{margin:0}.filters input,.filters select{margin-top:8px;min-width:0;height:48px;padding:10px;font-size:15px}.filters button{height:48px;padding:10px 16px;background:#ffa1cd;color:#171218}.totals{margin:26px 0;color:#c5bccb}.totals strong{display:block;color:#ffa1cd;font-size:clamp(28px,4vw,48px);letter-spacing:-.05em}.log summary{cursor:pointer;padding:15px 0}.entry,.person{display:grid;gap:14px;padding:18px 0;grid-template-columns:1fr 3fr;border-top:1px solid #39333e;line-height:1.45;overflow-wrap:anywhere}.person{grid-template-columns:1fr 1fr 1.6fr;text-align:left;width:100%;padding:12px;background:#19161c}.entry div div,.person span{color:#c3b9c9;font-size:14px}.entry p{margin:4px 0;white-space:pre-wrap}.yes{color:#91efbe}.no{color:#ff91bd}.log nav{text-align:center}.log nav button{background:#242029}.log nav span{flex:0 0 80px}@media(max-width:850px){.filters,.totals{grid-template-columns:repeat(2,minmax(0,1fr))}.filters button{grid-column:span 2}.entry,.person{grid-template-columns:1fr;gap:6px}.entry>div:first-child{display:flex;gap:12px;flex-wrap:wrap;align-items:center}}
+.slideRow{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #38333b;padding:20px 0;overflow-wrap:anywhere}.slideRow small{margin:0 0 8px;letter-spacing:1px}.slideRow button{color:#ffa2d0}#addSlide{background:#ffa2d0;color:#141115}#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px}#tiles img{width:100%;height:160px;object-fit:contain;cursor:zoom-in;background:#161419;border-radius:14px}#tiles button{width:50%;font-size:13px;padding:10px 0}#packing,#notice{color:#edb3d5;overflow-wrap:anywhere}#library{max-width:820px}.slideRow div{min-width:0}#links{justify-content:center}
 </style>
 <header><span><b>✳</b>Сакинат Гасанова</span><div id=links></div></header><div id=root></div><dialog id=zoom><img id=big onclick="this.style.width=this.style.width?'':'220%';this.style.height=this.style.width?'auto':''"><button onclick="zoom.close()">Закрыть ×</button></dialog>
 <script>
@@ -13,7 +14,7 @@ function photo(src,title=''){return '<figure><img data-file="'+src+'" alt="Ми�
 function enlarge(){if(!document.querySelector("figure img").src)return;big.style='';big.src=document.querySelector('figure img').src;zoom.showModal()}
 async function home(){if(!session)return signin();
 root.innerHTML="<p>Загружаем препараты…</p>"
-const pending=root.firstChild;try{data=await collection();if(!data.length)throw Error()}catch{if(pending.isConnected)leave("Каталог недоступен. Войдите снова.");return}if(!pending.isConnected)return
+const pending=root.firstChild;try{data=await collection();if(!data.length&&pending.isConnected){root.innerHTML='<p>Пока нет доступных препаратов.</p>';return}}catch{if(pending.isConnected)leave("Каталог недоступен. Войдите снова.");return}if(!pending.isConnected)return
 root.innerHTML=`<main class=home><article><small>Гистология &nbsp; / &nbsp; Практикум</small><h1>Узнай<br><em>препарат</em></h1>
 <label>Коллекция</label><nav><select aria-label="Тема" id=t><option value="">Все темы</option>${list('topic')}</select><select id=s aria-label="Окраска"><option value="">Все окраски</option>${list('stain')}<option value="-">Не указана</option></select></nav>
 <label>Длина тренировки</label><select id=n><option value="">Вся подборка</option>${[5,10,20,50].map(x=>'<option value='+x+'>Марафон · '+x+'</option>').join('')}</select>
@@ -91,7 +92,7 @@ const auth=await api('/auth/v1/token?grant_type=password',{email,password:$('pas
 session=auth.access_token
 role=await rpc('access_level')
 if(!['admin','student'].includes(role))return leave('Доступ закрыт. Обратитесь к преподавателю.')
-$('links').innerHTML='<button onclick="home()">Тренировка</button>'+(role==='admin'?'<button onclick="edit()">Препараты</button><button onclick="roster()">Студенты</button><button onclick="journal()">Журнал</button>':'<button onclick="profile()">Мой кабинет</button>')+'<button onclick="leave()">Выйти</button>'
+$('links').innerHTML='<button onclick="home()">Тренировка</button>'+(role==='admin'?'<button onclick="catalog()">Все препараты</button><button onclick="roster()">Студенты</button><button onclick="journal()">Журнал</button>':'<button onclick="profile()">Мой кабинет</button>')+'<button onclick="leave()">Выйти</button>'
 timer=setInterval(guard,15000)
 await home()
 }catch{if($('err'))$('err').textContent='Проверьте логин, пароль и подключение к сети.';button.disabled=false}
@@ -107,7 +108,7 @@ catch{if(t===session)leave('Сессия истекла или потеряно 
 return false
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)guard()})
-async function collection(){return api('/rest/v1/slides?select=id,name,topic,alias,stain,pics&order=created_at,id')}
+async function collection(all=false){return api('/rest/v1/slides?select=id,name,topic,alias,stain,pics,revision,archived&order=created_at,id'+(all?'':'&archived=eq.false'))}
 const pictures=new MutationObserver(records=>{
 for(const record of records)for(const el of record.removedNodes){const old=el.querySelector?.('img[data-file]');if(old?.src)URL.revokeObjectURL(old.src)}
 const img=root.querySelector('img[data-file]');if(!img||img.dataset.busy)return
@@ -167,23 +168,25 @@ async function journal(selected=''){
 async function profile(){
 if(role!=='student')return
 await writing
-const rows=await api('/rest/v1/attempts?select=slide,correct,created_at&order=created_at.desc&limit=1000')
+const rows=await api('/rest/v1/attempts?select=slide,correct,created_at,question_name&order=created_at.desc&limit=1000')
 if(role!=='student')return
 const latest=new Map();for(const r of rows)if(!latest.has(r.slide))latest.set(r.slide,r.correct)
 const repeat=data.filter(o=>latest.get(o.id)===false)
-root.innerHTML=`<form><small>Личный кабинет / ${esc(handle)}</small><h2>${rows.filter(r=>r.correct).length} из ${rows.length} верно</h2><p>Последние ответы · до 1000</p><button type=button class=go onclick="home()">К тренировкам</button>${repeat.length?'<button id=repeatBtn type=button>Повторить ошибки · '+repeat.length+'</button>':''}${rows.slice(0,40).map(r=>'<p><small>'+new Date(r.created_at).toLocaleString('ru-RU')+' · '+(r.correct?'Верно':'Ошибка')+'</small>'+esc(data.find(o=>o.id===r.slide)?.name||'Препарат')+'</p>').join('')}</form>`
+root.innerHTML=`<form><small>Личный кабинет / ${esc(handle)}</small><h2>${rows.filter(r=>r.correct).length} из ${rows.length} верно</h2><p>Последние ответы · до 1000</p><button type=button class=go onclick="home()">К тренировкам</button>${repeat.length?'<button id=repeatBtn type=button>Повторить ошибки · '+repeat.length+'</button>':''}${rows.slice(0,40).map(r=>'<p><small>'+new Date(r.created_at).toLocaleString('ru-RU')+' · '+(r.correct?'Верно':'Ошибка')+'</small>'+esc(r.question_name||data.find(o=>o.id===r.slide)?.name||'Препарат')+'</p>').join('')}</form>`
 if(repeat.length)$('repeatBtn').onclick=()=>{queue=repeat;settings[2]='';begin()}
 }
 
-async function post(path,obj){
+async function post(item,obj){
 if(!session||!obj.pics.length||obj.pics.length>30||!obj.name||!obj.topic)return false
 const names=[]
 for(const file of obj.pics){
+if(typeof file==="string"){names.push(file);continue}
 if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error()
 const name=crypto.randomUUID()+'.'+file.type.split('/')[1]
 await api('/storage/v1/object/microphotos/'+name,file)
 names.push(name)
 }
+if(item)return rpc('change_slide',{target:item.id,expected:item.revision,fields:{...obj,pics:names}})
 await api('/rest/v1/slides',{...obj,pics:names})
 return true
 }
@@ -325,35 +328,141 @@ async function compactPhoto(file){
  return file
 }
 
-function edit(){if(role!=="admin")return;root.innerHTML=`<form id=editor><h2>Новый препарат</h2><input id=topic required list=topics placeholder="Тема · выберите или создайте"><datalist id=topics>${list('topic')}</datalist><input id=stain list=stains placeholder="Окраска · можно оставить пустой"><datalist id=stains><option>Орсеин</option><option>Г-Э</option>${list('stain')}</datalist><input required id=titleInput placeholder="Название"><button type=button onclick="generate()">Создать варианты ответа</button><textarea id=aliases rows=5 placeholder="Допустимые ответы, по одному в строке"></textarea><label>Снимки для студентов · до 30 файлов без подписей · до 16 МБ после оптимизации</label><input id=pics required type=file multiple accept="image/jpeg,image/png,image/webp"><p id=packing aria-live=polite style="font-size:15px;color:#ffb4d7">JPEG и PNG оптимизируются без потери качества. WebP сохраняется как есть.</p><button id=save class=go>Сохранить</button><button type=button onclick="home()">К тренировкам</button></form>`
-const form=$('editor'),picker=$('pics'),status=$('packing'),save=$('save')
-let images=[],ready=false
-const size=bytes=>(bytes/1000000).toLocaleString('ru-RU',{maximumFractionDigits:3})+' МБ'
-save.disabled=true
-picker.onchange=async()=>{
- ready=false;save.disabled=true;images=[]
- const files=Array.from(picker.files)
- if(!files.length||files.length>30||files.some(f=>!['image/jpeg','image/webp','image/png'].includes(f.type))){status.textContent='Выберите от 1 до 30 фото JPEG, PNG или WebP.';return}
- const before=files.reduce((sum,f)=>sum+f.size,0)
- let after=0
- picker.disabled=true
+let catalogQuery='',catalogTopic='',inArchive=false
+async function catalog(message=''){
+ if(role!=='admin')return
+ root.innerHTML='<section id=library class=log><p>Загружаем препараты…</p></section>'
+ const box=$('library')
  try{
- for(const file of files){
-  if(!form.isConnected)return
-  status.textContent='Проверяем снимок '+(images.length+1)+' из '+files.length+'…'
-  await new Promise(resolve=>setTimeout(resolve,20))
-  const result=await compactPhoto(file)
-  images.push(result);after+=result.size
-  if(after>16000000){status.textContent='Снимки занимают больше 16 МБ. Выберите меньше файлов.';return}
+ const items=await collection(true)
+ if(!box.isConnected||role!=='admin')return
+ data=items.filter(o=>!o.archived)
+ box.innerHTML=`<small>Кабинет преподавателя</small><h2>Все препараты</h2><nav><button id=addSlide>＋ Добавить</button><button id=archive></button></nav>
+ <label for=lookup>Поиск по названию, теме или окраске</label><input id=lookup type=search placeholder="Например, кровь"><label for=byTopic>Тема</label><select id=byTopic><option value="">Все темы</option></select>
+ <p role=status id=notice></p><div id=matches></div>`
+ $('notice').textContent=message
+ $('addSlide').onclick=()=>edit()
+ const search=$('lookup'),topics=$('byTopic'),archive=$('archive'),matches=$('matches')
+ for(const t of unique(items.map(o=>o.topic)).sort((a,b)=>a.localeCompare(b,'ru')))topics.add(new Option(t,t))
+ search.value=catalogQuery;topics.value=catalogTopic;catalogTopic=topics.value
+ function render(){
+  archive.textContent=inArchive?'← К активным':'Архив · '+(items.length-data.length)
+  const rows=items.filter(o=>o.archived===inArchive&&(!catalogTopic||o.topic===catalogTopic)&&norm([o.name,o.topic,o.stain].join(' ')).includes(norm(catalogQuery)))
+  matches.innerHTML='<small>'+(inArchive?'Архив':'В тренировках')+' · '+rows.length+'</small>'
+  for(const item of rows){
+   const line=document.createElement('article')
+   line.className='slideRow'
+   line.innerHTML='<div><small>'+esc(item.topic)+' · '+esc(item.stain||'Без окраски')+' · Фото '+item.pics.length+'</small><b>'+esc(item.name)+'</b></div><button>'+(inArchive?'Восстановить':'Изменить')+'</button>'
+   line.querySelector('button').onclick=()=>inArchive?archiveSlide(item,false):edit(item)
+   matches.append(line)
+  }
+  if(!rows.length)matches.insertAdjacentHTML('beforeend','<p>Препараты не найдены.</p>')
  }
- status.textContent=before===after?'Оригиналы · '+size(before)+' · без изменений':size(before)+' → '+size(after)+' · экономия '+((before-after)*100/before).toFixed(1).replace('.',',')+'% без потери качества'
- ready=true;save.disabled=false
- }finally{picker.disabled=false}
+ search.oninput=()=>{catalogQuery=search.value;render()}
+ topics.onchange=()=>{catalogTopic=topics.value;render()}
+ archive.onclick=()=>{inArchive=!inArchive;catalogQuery=search.value='';catalogTopic=topics.value='';render()}
+ render()
+ }catch{box.innerHTML='<p>Не удалось загрузить список.</p><button onclick="catalog()">Повторить</button>'}
 }
-form.onsubmit=async e=>{e.preventDefault();if(!ready||save.disabled)return;save.disabled=true;picker.disabled=true
-try{
-if(!await post('add',{name:titleInput.value.trim(),topic:topic.value.trim(),stain:stain.value.trim(),alias:aliases.value,pics:images}))throw Error()
-data=await collection();if(form.isConnected){edit();alert('Сохранено')}}catch{picker.disabled=false;save.disabled=false;alert('Проверьте поля и размер фото. Если прошёл час, выйдите и войдите снова.')}}}
-function generate(){let v=titleInput.value.trim();aliases.value=unique([v,v.split('(')[0].trim(),v.replace(/[.,()-]/g,' ').replace(/ +/g,' ').trim(),...['12-ти перстная','Двенадацтиперстная','12-перстная'].map(s=>v.replace(/двенадцатиперстная/i,s))]).join('\n')}
+async function archiveSlide(item,hide){
+ if(role!=='admin'||!confirm((hide?'Убрать из тренировок и перенести в архив':'Восстановить')+' «'+item.name+'»? История ответов сохранится.'))return
+ try{
+ const v=await rpc('change_slide',{target:item.id,expected:item.revision,hide})
+ if(!v)return catalog('Карточка уже изменилась. Откройте её заново.')
+ inArchive=false;catalogQuery=catalogTopic='';settings=['','','','']
+ await catalog(hide?'Препарат перемещён в архив.':'Препарат восстановлен.')
+ }catch{alert('Не удалось изменить доступность. Обновите список.')}
+}
+function edit(item=null){
+ if(role!=='admin')return
+ scrollTo(0,0)
+ root.innerHTML=`<form id=editor><button type=button onclick="catalog()">← Все препараты</button><h2>${item?'Изменить препарат':'Новый препарат'}</h2>
+ <label for=titleInput>Название и правильный ответ</label><input id=titleInput required maxlength=500>
+ <label for=topic>Тема</label><input id=topic required maxlength=200 list=topics placeholder="Выберите или создайте"><datalist id=topics>${list('topic')}</datalist>
+ <label for=stain>Окраска</label><input id=stain list=stains placeholder="Можно оставить пустой"><datalist id=stains><option>Орсеин</option><option>Г-Э</option>${list('stain')}</datalist>
+ <label for=aliases>Допустимые ответы · по одному в строке</label><textarea id=aliases rows=5></textarea><button type=button onclick="generate()">Добавить варианты ответа</button>
+ <label>Снимки · от 1 до 30</label><div id=tiles></div><label for=pics>Добавить фото · до 16 МБ новых файлов после оптимизации</label>
+ <input id=pics type=file multiple accept="image/jpeg,image/png,image/webp"><p id=packing aria-live=polite>JPEG и PNG оптимизируются без потери качества.</p>
+ <button id=save class=go>${item?'Сохранить изменения':'Сохранить'}</button>
+ ${item?'<button type=button id=removeSlide style="color:#ff94be">Удалить препарат</button>':''}</form>`
+ const form=$('editor'),picker=$('pics'),status=$('packing'),save=$('save'),tiles=$('tiles')
+ const photos=[...(item?.pics||[])],urls=new Map()
+ let busy=false
+ if(item){
+  $('titleInput').value=item.name;$('topic').value=item.topic;$('stain').value=item.stain;$('aliases').value=item.alias
+  $('removeSlide').onclick=()=>archiveSlide(item,true)
+ }
+ const cleanup=new MutationObserver(()=>{if(!form.isConnected){cleanup.disconnect();urls.forEach(u=>URL.revokeObjectURL(u))}})
+ cleanup.observe(root,{childList:true})
+ async function preview(photo,img){
+  try{
+   if(!urls.has(photo)){
+    let blob=photo
+    if(typeof photo==='string'){
+     const res=await fetch(endpoint+'/storage/v1/object/authenticated/microphotos/'+encodeURIComponent(photo),{headers:{apikey:key,Authorization:'Bearer '+session},cache:'no-store'})
+     if(!res.ok)throw Error()
+     blob=await res.blob()
+    }
+    if(!img.isConnected)return
+    urls.set(photo,URL.createObjectURL(blob))
+   }
+   img.src=urls.get(photo)
+   img.onclick=()=>{big.style='';big.src=img.src;zoom.showModal()}
+  }catch{img.alt='Не удалось загрузить фото'}
+ }
+ function lock(value){
+  busy=value;picker.disabled=value;save.disabled=value||!photos.length
+  form.querySelectorAll('#tiles button,#removeSlide').forEach(b=>b.disabled=value)
+ }
+ function render(){
+  tiles.replaceChildren()
+  photos.forEach((photo,i)=>{
+   const tile=document.createElement('div')
+   tile.innerHTML='<img alt="Фото '+(i+1)+'"><button type=button>Заменить</button><button type=button>Убрать</button>'
+   tiles.append(tile);preview(photo,tile.firstChild)
+   const [replace,remove]=tile.querySelectorAll('button')
+   replace.onclick=()=>{
+    const input=document.createElement('input');input.type='file';input.accept=picker.accept
+    input.onchange=()=>{if(input.files.length)pack([...input.files],i)}
+    input.click()
+   }
+   remove.onclick=()=>{photos.splice(i,1);status.textContent=photos.length?'Снимок будет убран после сохранения.':'Добавьте хотя бы один снимок.';render()}
+  })
+  lock(false)
+ }
+ async function pack(files,index=-1){
+  if(!files.length||busy)return
+  if(photos.length+files.length-(index>=0?1:0)>30||files.some(f=>!['image/jpeg','image/webp','image/png'].includes(f.type))){status.textContent='Допустимо до 30 снимков JPEG, PNG или WebP.';return}
+  lock(true)
+  try{
+   const next=photos.slice();let before=0,after=0
+   for(const [i,f] of files.entries()){
+    if(!form.isConnected)return
+    status.textContent='Проверяем снимок '+(i+1)+' из '+files.length+'…'
+    await new Promise(resolve=>setTimeout(resolve,20))
+    const result=await compactPhoto(f);before+=f.size;after+=result.size
+    if(index>=0)next[index]=result;else next.push(result)
+    if(next.reduce((a,f)=>a+(f.size||0),0)>16000000){status.textContent='Новые файлы превышают лимит 16 МБ. Выберите меньше снимков.';return}
+   }
+   photos.splice(0,photos.length,...next);render()
+   status.textContent='Всего фото · '+photos.length+(after<before?' · экономия '+((before-after)*100/before).toFixed(1)+'% ('+(before/1e6).toFixed(2)+' → '+(after/1e6).toFixed(2)+' МБ)':' · без изменений качества')
+  }finally{lock(false)}
+ }
+ picker.onchange=()=>{const files=[...picker.files];picker.value='';pack(files)}
+ render()
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy||!photos.length)return
+  const obj={name:$('titleInput').value.trim(),topic:$('topic').value.trim(),stain:$('stain').value.trim(),alias:$('aliases').value.trim(),pics:photos.slice()}
+  if(!obj.topic||!obj.name){status.textContent='Укажите тему и название.';return}
+  lock(true);status.textContent='Сохранение…'
+  try{
+   const done=await post(item,obj)
+   if(!form.isConnected)return
+   if(!done){status.textContent='Карточка изменилась в другой вкладке. Скопируйте правки и откройте её заново.';return}
+   inArchive=false;catalogQuery=catalogTopic='';settings=['','','',''];await catalog('Сохранено · '+obj.name)
+  }catch{status.textContent='Не удалось подтвердить сохранение. Проверьте соединение и список препаратов.'}finally{lock(false)}
+ }
+}
+function generate(){let v=titleInput.value.trim();aliases.value=unique([...aliases.value.split('\n').filter(Boolean),v,v.split('(')[0].trim(),v.replace(/[.,()-]/g,' ').replace(/ +/g,' ').trim(),...['12-ти перстная','Двенадацтиперстная','12-перстная'].map(s=>v.replace(/двенадцатиперстная/i,s))]).join('\n')}
 signin()
 </script></html>
